@@ -41,7 +41,7 @@ switch ($path) {
         $action = new Action\VersionAction();
         $action->process();
         break;
-    case Urls::STATS;
+    case Urls::STATS:
         $code = isset($_GET['code']) ? $_GET['code'] : null;
         $action = new Action\StatsAction($code);
         $action->process();
@@ -60,7 +60,7 @@ switch ($path) {
         $action = new Action\CurrenciesUpdateOldDates();
         $action->process();
         break;
-    case Urls::MAIN;
+    case Urls::MAIN:
         $action = new Action\MainAction();
         $action->process();
         break;

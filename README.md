@@ -40,9 +40,17 @@
 You are welcome for contributing.
 
 ### How to run app from sources
-First of all, do `npm install` from app folder.
 
-In folder `app/db` there is `database-dev-example` file with some prepared data for application. Copy it and rename to `app/database-dev`.
+```
+cd app
+npm install
+```
+
+In folder `app/db` there is `database-dev-example` file with some prepared data for application. Copy it and rename to `app/database-dev`:
+```
+cd db
+cp database-dev-example ../database-dev 
+```
 
 There are two commands to run app from sources:
 * `npm run dev` - to launch app with using database in `app/database-dev` file

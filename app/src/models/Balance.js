@@ -214,12 +214,10 @@ BalanceModel.prototype.getBalanceDiffChartData = function (isCurrentMonthEmpty) 
             let current_rates = getLastMothRates(this.rates, month);
             monthsSum += convertCurrency(source['currency'], this.currency, source.months[month], current_rates);
         }
-        let diff = 0;
-        if (prevMonthSum !== undefined) {
-            diff = monthsSum - prevMonthSum;
+        if (prevMonthSum !== null) {
+            chartPartNames.push([month_time.format("MMM YYYY"), monthsSum - prevMonthSum]);
         }
         prevMonthSum = monthsSum;
-        chartPartNames.push([month_time.format("MMM YYYY"), diff])
     }
     return chartPartNames;
 }

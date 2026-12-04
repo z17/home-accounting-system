@@ -54,6 +54,7 @@ function convertSourceData(sourceData, defaultCurrency) {
             name: source.name,
             months: source.value,
             currency: source.currency ? source.currency : defaultCurrency,
+            archived: source.archived === true,
         };
 
     }

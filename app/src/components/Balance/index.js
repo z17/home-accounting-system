@@ -37,26 +37,32 @@ const Balance = ({active, defaultCurrency, currencyRates}) => {
         });
 
         ipcRenderer.on('balance-reupdated', function (event, sourceId, month) {
-            const s = Object.assign({}, sources);
-            s[sourceId].months[month] = 0;
-            setSources(s);
+            setSources(current => {
+                const source = current[sourceId];
+                const months = {...source.months};
+                delete months[month];
+                return {...current, [sourceId]: {...source, months}};
+            });
         });
 
         ipcRenderer.on('balance-updated', function (event, sourceId, month, sum) {
-            let s = Object.assign({}, sources);
-            s[sourceId].months[month] = sum;
-            setSources(s);
+            setSources(current => {
+                const source = current[sourceId];
+                return {...current, [sourceId]: {...source, months: {...source.months, [month]: sum}}};
+            });
         });
 
         ipcRenderer.on('balance-inserted', function (event, source) {
-            let s = Object.assign({}, sources);
-            s[source.id] = {
-                id: source.id,
-                name: source.name,
-                months: source.value,
-                currency: source.currency,
-            };
-            setSources(s);
+            setSources(current => ({
+                ...current,
+                [source.id]: {
+                    id: source.id,
+                    name: source.name,
+                    months: source.value,
+                    currency: source.currency,
+                    archived: false,
+                }
+            }));
         });
 
         ipcRenderer.on('income-data', function (event, incomes) {
@@ -70,7 +76,7 @@ const Balance = ({active, defaultCurrency, currencyRates}) => {
           ipcRenderer.removeAllListeners('balance-inserted');
           ipcRenderer.removeAllListeners('income-data');
         };
-    }, [sources, months, currencyRates, defaultCurrency]);
+    }, [defaultCurrency]);
 
 
     let balanceSum;
@@ -94,10 +100,21 @@ const Balance = ({active, defaultCurrency, currencyRates}) => {
         setDisplayedCurrency(event.target.value);
     };
 
+    const onArchiveChange = async (id, archived) => {
+        const saved = await ipcRenderer.invoke('set-balance-source-archived', id, archived);
+        if (saved) {
+            setSources(current => current[id]
+                ? {...current, [id]: {...current[id], archived}}
+                : current);
+        }
+        return saved;
+    };
+
     const sourcesList = Object.keys(sources);
     sourcesList.sort((a, b) => {
+        const archiveOrder = Number(sources[a].archived) - Number(sources[b].archived);
         const firstName = sources[a].name ? sources[a].name : '';
-        return firstName.localeCompare(sources[b].name);
+        return archiveOrder || firstName.localeCompare(sources[b].name);
     });
 
     return <div className={`page ${active ? 'active' : ''}`}>
@@ -242,7 +259,7 @@ const Balance = ({active, defaultCurrency, currencyRates}) => {
                    <BalanceMonthsLine months={months}/>
                    {sourcesList.map((sourceKey) => {
                        const source = sources[sourceKey];
-                       return <SourceLine key={sourceKey} source={source} months={months}/>
+                       return <SourceLine key={sourceKey} source={source} months={months} onArchiveChange={onArchiveChange}/>
                    })}
                    <BalanceSumLine sources={sources} months={months} rates={currencyRates} currency={displayedCurrency}/>
                 </tbody>

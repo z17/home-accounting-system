@@ -123,12 +123,18 @@ form.addBalance button.submit {
   text-align: center;
 }
 
-.inline-blocks .balance-chart, .inline-blocks .balance-data {
-  display: inline-block;
+.balance-statistic > .inline-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.balance-statistic > .inline-blocks > .balance-chart,
+.balance-statistic > .inline-blocks > .balance-data {
+  flex: 1 1 300px;
+  min-width: 0;
   padding: 0 10px;
-  vertical-align: top;
-  min-width: 300px;
-  width: 49%;
   text-align: left;
 }
 

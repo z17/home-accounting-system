@@ -1,6 +1,6 @@
 "use strict";
 
-const http = require('http');
+const https = require('https');
 const moment = require('moment');
 
 const host = 'cromberg.blweb.ru';
@@ -147,7 +147,7 @@ ServerRequester.prototype.loadCurrencies = function (dates, callback) {
 };
 
 function request(method, path, headers, requestData, callback) {
-    let req = http.request({
+    let req = https.request({
         method: method,
         host: host,
         path: path,

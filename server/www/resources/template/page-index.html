@@ -1,10 +1,44 @@
-<img src="/resources/logo.png" alt="Cromberg" class="logo"/>
-<h1>Cromberg - Personal finance management application</h1>
-<p>Read more about app on <a href="https://github.com/z17/home-accounting-system" title="GitHub Cromberg">GitHub</a>.</p>
-<p>Download latest release you can <a href="https://github.com/z17/home-accounting-system/releases" title="Releases">here</a>.</p>
-<div class="clear"></div>
-<div class="screenshots">
-    <h2>Screenshots:</h2>
-    <a href="/screenshots/income.png" target="_blank" ><img src="/screenshots/income.png" alt="income chart"/></a>
-    <a href="/screenshots/balance.png" target="_blank" ><img src="/screenshots/balance.png" alt="balance chart"/></a>
-</div>
+<main class="home">
+    <section class="home-hero" aria-labelledby="home-title">
+        <h1 id="home-title">Cromberg — Personal finance management</h1>
+        <p>Track income and account balances in one desktop app. See how your earnings, balances, and spending change over time.</p>
+        <div class="home-actions">
+            <a class="home-download" href="https://github.com/z17/home-accounting-system/releases">Download Cromberg</a>
+            <a class="home-source" href="https://github.com/z17/home-accounting-system">View on GitHub</a>
+        </div>
+        <p class="home-platforms">Windows, macOS, and Linux</p>
+    </section>
+
+    <section class="home-previews" aria-label="App screenshots">
+        <button class="home-preview" type="button" commandfor="income-preview" command="show-modal" aria-haspopup="dialog">
+            <span>Income overview</span>
+            <img src="/screenshots/income.png" alt="Cromberg income chart and transaction list" width="981" height="615">
+        </button>
+        <button class="home-preview" type="button" commandfor="balance-preview" command="show-modal" aria-haspopup="dialog">
+            <span>Balance overview</span>
+            <img src="/screenshots/balance.png" alt="Cromberg monthly balance chart and account balances" width="874" height="469">
+        </button>
+    </section>
+    <dialog class="home-dialog" id="income-preview" aria-labelledby="income-preview-title" closedby="any">
+        <div class="home-dialog-panel">
+            <div class="home-dialog-heading">
+                <h2 id="income-preview-title">Income overview</h2>
+                <form method="dialog">
+                    <button type="submit" autofocus>Close</button>
+                </form>
+            </div>
+            <img class="home-dialog-image" src="/screenshots/income.png" alt="Cromberg income chart and transaction list">
+        </div>
+    </dialog>
+    <dialog class="home-dialog" id="balance-preview" aria-labelledby="balance-preview-title" closedby="any">
+        <div class="home-dialog-panel">
+            <div class="home-dialog-heading">
+                <h2 id="balance-preview-title">Balance overview</h2>
+                <form method="dialog">
+                    <button type="submit" autofocus>Close</button>
+                </form>
+            </div>
+            <img class="home-dialog-image" src="/screenshots/balance.png" alt="Cromberg monthly balance chart and account balances">
+        </div>
+    </dialog>
+</main>

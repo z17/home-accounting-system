@@ -1,15 +1,18 @@
 .settings-window {
     display: none;
     position: fixed;
-    width: 500px;
-    border: 5px solid #e1e1e1;
-    background: #fff;
-    z-index: 50;
-    padding: 20px 40px;
-    margin-left: -250px;
-    margin-top: -100px;
-    top: 30%;
+    width: min(500px, calc(100vw - 40px));
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+    background: var(--app-surface);
+    box-shadow: 0 12px 42px rgb(24 40 57 / 20%);
+    z-index: 110;
+    padding: 24px 28px;
+    top: 50%;
     left: 50%;
+    transform: translate(-50%, -50%);
 }
 
 .settings-window.active {
@@ -22,6 +25,7 @@
     right: 15px;
     font-size: 20px;
     cursor: pointer;
+    color: var(--app-muted);
 }
 
 .settings-form .settings-row {

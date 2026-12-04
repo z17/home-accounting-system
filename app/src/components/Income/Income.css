@@ -4,10 +4,11 @@ table.data-table {
     text-align: left;
     border-collapse: collapse;
     margin-bottom: 35px;
+    background: var(--app-surface);
 }
 
 table.data-table tr:hover td, table.data-table tr.row.update {
-    background: #f1f1f1;
+    background: var(--app-subtle);
 }
 
 table.data-table td {
@@ -28,9 +29,13 @@ table.data-table input.submit {
 
 table.data-table td, table.data-table th {
     padding: 7px 10px 7px 10px;
-    border: 1px dashed #e1e1e1;
-    border-right: 0;
-    border-left: 0;
+    border-bottom: 1px solid var(--app-border);
+}
+
+table.data-table th {
+    background: var(--app-subtle);
+    color: var(--app-muted);
+    font-weight: 650;
 }
 
 table.data-table tr.form td {
@@ -74,9 +79,13 @@ table.data-table tr.row .income-button {
     margin-bottom: 40px;
 }
 
+.income-month-chart {
+    margin-bottom: 12px;
+}
+
 .inline-blocks .income-chart, .inline-blocks .income-data {
     display: inline-block;
-    padding: 0 10px;
+    padding: 0 10px 12px;
     vertical-align: top;
     min-width: 300px;
     width: 30%;
@@ -86,11 +95,12 @@ table.data-table tr.row .income-button {
 .data-line {
     margin: 0;
     padding: 10px;
-    border-bottom: 1px dashed #e1e1e1;
+    border-bottom: 1px solid var(--app-border);
+    background: var(--app-surface);
 }
 
 .data-line:hover {
-    background: #f1f1f1;
+    background: var(--app-subtle);
 }
 
 .income-data-name {
@@ -99,4 +109,5 @@ table.data-table tr.row .income-button {
 
 .data-value {
     float: right;
+    font-variant-numeric: tabular-nums;
 }

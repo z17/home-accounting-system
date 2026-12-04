@@ -70,13 +70,22 @@ form.addBalance button.submit {
   margin-bottom: 40px;
 }
 
+.balance-statistic > .balance-chart + h2,
+.balance-statistic > .costs-chart + .inline-blocks {
+  margin-top: 36px;
+}
+
+.balance-pie-chart > div + div {
+  margin-top: 24px;
+}
+
 .balance-legend {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px 14px;
   margin: 0;
-  padding: 0;
+  padding: 12px 14px 0;
   list-style: none;
   font-size: .875rem;
 }
@@ -131,19 +140,31 @@ form.addBalance button.submit {
   margin-top: 35px;
   text-align: left;
   width: 100%;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+.balance-items-table th {
+  color: var(--app-muted);
+  background: var(--app-subtle);
 }
 
 .balance-items-table .source-name, .balance-items-table .source-month-value {
   padding: 7px 10px 7px 10px;
-  border: 1px dashed #e1e1e1;
+  border: 1px solid var(--app-border);
   min-width: 200px;
   border-left: 0;
   position: relative;
 }
 
+.balance-items-table .source-month-value {
+  font-variant-numeric: tabular-nums;
+}
+
 .balance-items-table .source-line:hover .source-month-value,
 .balance-items-table .source-line:hover .source-name {
-  background: #f1f1f1;
+  background: var(--app-subtle);
 }
 
 .balance-items-table .control-button {
@@ -185,4 +206,5 @@ form.addBalance button.submit {
 
 .balance-by-years-chart {
     margin-top: 50px;
+    padding: 0 10px;
 }

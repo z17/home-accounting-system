@@ -70,6 +70,34 @@ form.addBalance button.submit {
   margin-bottom: 40px;
 }
 
+.balance-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .875rem;
+}
+
+.balance-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.balance-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.balance-legend-line {
+  width: 14px;
+  height: 3px;
+}
+
 .charts-row {
   display: flex;
   gap: 20px;

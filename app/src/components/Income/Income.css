@@ -71,23 +71,12 @@ table.data-table tr.row .income-button {
 
 .income-statistic {
     text-align: center;
-}
-
-.income-month-chart {
-    height: 400px;
-}
-
-.income-year-chart, .income-average-chart {
-    height: 300px;
-}
-
-.income-by-types-chart, .income-by-contacts-chart {
-    height: 350px;
+    margin-bottom: 40px;
 }
 
 .inline-blocks .income-chart, .inline-blocks .income-data {
     display: inline-block;
-    padding: 0 20px;
+    padding: 0 10px;
     vertical-align: top;
     min-width: 300px;
     width: 30%;

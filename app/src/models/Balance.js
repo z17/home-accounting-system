@@ -1,7 +1,7 @@
 import moment from "moment";
 import Utils from "../Utils";
 import strings from "./lang";
-import {convertCurrency, getLastMothRates} from "./Currency";
+import {convertCurrency, getLastMothRates, getNearestRates} from "./Currency";
 
 function BalanceModel(sources, months, rates, neededCurrency, defaultCurrency) {
     this.sources = sources;
@@ -226,12 +226,11 @@ BalanceModel.prototype.getBalanceDiffChartData = function (isCurrentMonthEmpty) 
 
 BalanceModel.prototype.getCostsChartData = function (incomes, isCurrentMonthEmpty) {
     let incomeByMonth = {};
-    incomes.forEach(function (element) {
-        let month = moment.unix(element.date).format("MMYYYY");
-        if (!(month in incomeByMonth)) {
-            incomeByMonth[month] = 0;
-        }
-        incomeByMonth[month] += element.sum;
+    incomes.forEach(income => {
+        const month = moment.unix(income.date).format("MMYYYY");
+        const rates = getNearestRates(this.rates, income.date);
+        const sum = convertCurrency(income.currency || this.defaultCurrency, this.currency, income.sum, rates);
+        incomeByMonth[month] = (incomeByMonth[month] ?? 0) + sum;
     });
 
     let costsData = [
@@ -255,8 +254,7 @@ BalanceModel.prototype.getCostsChartData = function (incomes, isCurrentMonthEmpt
             }
             currentBalance += convertCurrency(source['currency'], this.currency, source.months[month], current_rates);
         }
-        let currentIncome = incomeByMonth.hasOwnProperty(month) ? incomeByMonth[month] : 0;
-        currentIncome =  convertCurrency(this.defaultCurrency, this.currency, currentIncome, current_rates);
+        const currentIncome = incomeByMonth[month] ?? 0;
 
         let currentCosts = 0;
         if (prevBalance !== undefined) {

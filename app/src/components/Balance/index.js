@@ -105,7 +105,7 @@ const Balance = ({active, defaultCurrency, currencyRates}) => {
     const currencyFormat = '#.## ' + getCurrencySymbol(displayedCurrency);
     const monthlyColumnOptions = {
         width: '100%',
-        height: 210,
+        height: 280,
         chartArea: {...monthlyChartArea, top: 15},
         bar: {groupWidth: '60%'},
         colors: ['#4781ad'],

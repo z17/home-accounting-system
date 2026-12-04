@@ -82,8 +82,10 @@ ServerRequester.prototype.loadCurrenciesForData = function (incomes, balance, ca
         }
     }
 
-    dates.push(moment().subtract(1, 'days').format("YYYY-MM-DD"));
-    dates.push(moment().format("YYYY-MM-DD"));
+    const today = moment();
+    for (let daysAgo = 0; daysAgo < 7; daysAgo++) {
+        dates.push(today.clone().subtract(daysAgo, 'days').format("YYYY-MM-DD"));
+    }
     dates = [...new Set(dates)]
     this.loadCurrencies(dates, callback);
 };
@@ -104,15 +106,15 @@ ServerRequester.prototype.loadCurrencies = function (dates, callback) {
         }
 
         let result = {};
-        let latestDate = moment(Object.keys(commonRatesData)[0]);
-        for (let dateIterateStr in commonRatesData) {
-            let dateIterate = moment(dateIterateStr);
-            if (dateIterate.isAfter(latestDate)) {
-                latestDate = dateIterate;
-            }
-            result[dateIterate.format('DD.MM.YYYY')] = commonRatesData[dateIterateStr];
+        const availableDates = Object.keys(commonRatesData).sort();
+        for (const date of availableDates) {
+            result[moment(date, 'YYYY-MM-DD').format('DD.MM.YYYY')] = commonRatesData[date];
         }
-        result['latest'] = commonRatesData[latestDate.format('YYYY-MM-DD')];
+        const latestDate = availableDates[availableDates.length - 1];
+        if (latestDate) {
+            result.latestDate = latestDate;
+            result.latest = commonRatesData[latestDate];
+        }
         callback(result);
     }
 

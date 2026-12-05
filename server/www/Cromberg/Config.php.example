@@ -9,7 +9,7 @@ class Config
 	static $db_password = '';
 
 	// Other
-	static $log_file = 'log.txt';
+	static $log_file = __DIR__ . '/../../application.log';
 	static $notify_key = 'some random key';
 	static $notify_count = 10;
 	static $domain_link = 'http://localhost';

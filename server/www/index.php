@@ -16,7 +16,10 @@ spl_autoload_register(function ($name) {
     require_once $filePath;
 });
 
-$path = isset($_SERVER["REDIRECT_URL"]) ? $_SERVER["REDIRECT_URL"] : '';
+$path = $_SERVER['REDIRECT_URL'] ?? parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if ($path === '/' || $path === '/index.php') {
+    $path = Urls::MAIN;
+}
 switch ($path) {
     case Urls::EMAIL:
         $data = isset($_POST['data']) ? json_decode($_POST['data']) : null;

@@ -101,6 +101,24 @@ class Base
         return $sql->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getSubscriberCounts(): array
+    {
+        return $this->base->query(
+            'SELECT COUNT(*) AS total, COUNT(CASE WHEN deleted = FALSE THEN 1 END) AS active FROM emails'
+        )->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function getLatestMailingStats(): array
+    {
+        return $this->base->query(
+            "SELECT DATE_FORMAT(MAX(cdate), '%d.%m.%Y') AS queued_on,
+                    COUNT(CASE WHEN done = TRUE THEN 1 END) AS processed,
+                    COUNT(CASE WHEN done = FALSE THEN 1 END) AS pending
+             FROM reminders
+             WHERE cdate = (SELECT MAX(cdate) FROM reminders)"
+        )->fetch(PDO::FETCH_ASSOC);
+    }
+
     public function fillNotificationTable()
     {
         $query = "

@@ -9,7 +9,7 @@ use Cromberg\TemplateHelper;
 use Cromberg\Urls;
 use DateInterval;
 use DatePeriod;
-use DateTime;
+use DateTimeImmutable;
 
 class StatsAction extends Action
 {
@@ -27,70 +27,57 @@ class StatsAction extends Action
             Functions::redirect(Urls::PAGE404);
         }
 
-        $data_launches = $this->db->getLaunchStatsByDay();
-        $data_uniques_launches = $this->db->getUniqueLaunchStatsByDay();
-
-        $minDate = strtotime($data_launches[0]["date_str"]);
-        foreach ($data_launches as $one) {
-            $currentTime = strtotime($one['date_str']);
-
-            if ($currentTime < $minDate) {
-                $minDate = $currentTime;
-            }
-        }
-        $start = new DateTime();
-        $start->setTimestamp($minDate);
-        $end = new DateTime('now');
-
-        $result_day = $this->processStats($data_launches, $data_uniques_launches, $start, $end, 'day');
-
-        $data_launches_month = $this->db->getLaunchStatsByMonth();
-        $data_uniques_launches_month = $this->db->getUniqueLaunchStatsByMonth();
-        $result_month = $this->processStats($data_launches_month, $data_uniques_launches_month, $start, $end, 'month');
+        $result_day = $this->processStats(
+            $this->db->getLaunchStatsByDay(),
+            $this->db->getUniqueLaunchStatsByDay(),
+            'd.m.Y',
+            'P1D'
+        );
+        $result_month = $this->processStats(
+            $this->db->getLaunchStatsByMonth(),
+            $this->db->getUniqueLaunchStatsByMonth(),
+            'm.Y',
+            'P1M'
+        );
 
         $page = TemplateHelper::getPageTemplate(Template::PAGE_STATS, 'Cromberg');
+        $subscribers = $this->db->getSubscriberCounts();
+        $mailing = $this->db->getLatestMailingStats();
+        $page = TemplateHelper::replaceKey('subscribers-active', (int) $subscribers['active'], $page);
+        $page = TemplateHelper::replaceKey('subscribers-total', (int) $subscribers['total'], $page);
+        $page = TemplateHelper::replaceKey('mailing-date', $mailing['queued_on'] ?? 'ещё не было', $page);
+        $page = TemplateHelper::replaceKey('mailing-processed', (int) $mailing['processed'], $page);
+        $page = TemplateHelper::replaceKey('mailing-pending', (int) $mailing['pending'], $page);
         $page = TemplateHelper::replaceKey('data-day', json_encode($result_day), $page);
         $page = TemplateHelper::replaceKey('data-month', json_encode($result_month), $page);
         echo $page;
     }
 
-    private function processStats($launches_sum, $launches_uniques, $start, $end, $type) {
-        if ($type === 'month') {
-            $date_interval = new DateInterval('P1M');
-            $date_format = 'm.Y';
-        } else {
-            $date_interval = new DateInterval('P1D');
-            $date_format = 'd.m.Y';
+    private function processStats(array $launches, array $uniqueIps, string $format, string $interval): array
+    {
+        if (!$launches) {
+            return [];
         }
 
-        $arrayByDateMonth = [];
-        foreach ($launches_sum as $month) {
-            $arrayByDateMonth[$month['date_str']]['sum'] = $month['number'];
-        }
-        foreach ($launches_uniques as $month) {
-            $arrayByDateMonth[$month['date_str']]['uniques'] = $month['number'];
-        }
-
-        $period = new DatePeriod(
-            $start,
-            $date_interval,
-            $end
-        );
-
-        $result = [];
-        foreach ($period as $day) {
-            $date_str = $day->format($date_format);
-
-            $currentData = [];
-            $currentData[]= $day->format(DateTime::RFC2822);
-            if (isset($arrayByDateMonth[$date_str])) {
-                $currentData[]= $arrayByDateMonth[$date_str]['sum'];
-                $currentData[]= $arrayByDateMonth[$date_str]['uniques'];
-            } else {
-                $currentData[]= 0;
-                $currentData[]= 0;
+        $totals = array_column($launches, 'number', 'date_str');
+        $uniqueCounts = array_column($uniqueIps, 'number', 'date_str');
+        $start = new DateTimeImmutable('today');
+        foreach (array_keys($totals) as $date) {
+            $bucket = DateTimeImmutable::createFromFormat('!' . $format, $date);
+            if ($bucket < $start) {
+                $start = $bucket;
             }
-            $result[] = $currentData;
+        }
+
+        $period = new DatePeriod($start, new DateInterval($interval), new DateTimeImmutable('tomorrow'));
+        $result = [];
+        foreach ($period as $date) {
+            $key = $date->format($format);
+            $result[] = [
+                $date->format('Y-m-d'),
+                (int) ($totals[$key] ?? 0),
+                (int) ($uniqueCounts[$key] ?? 0)
+            ];
         }
 
         return $result;

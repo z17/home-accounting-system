@@ -1,18 +1,63 @@
-<h1>Статистика</h1>
+<main class="stats">
+    <h1>Статистика</h1>
 
-<h2>Запуски приложения по дням</h2>
-<div class="js-stats-launch-by-day stats-launch"></div>
+    <section class="stats-panel" aria-labelledby="mailing-heading">
+        <div class="stats-heading">
+            <h2 id="mailing-heading">Email-рассылка</h2>
+            <span>Последняя постановка в очередь: [[mailing-date]]</span>
+        </div>
+        <dl class="stats-metrics">
+            <div>
+                <dt>Активные подписчики</dt>
+                <dd>[[subscribers-active]] <small>из [[subscribers-total]]</small></dd>
+            </div>
+            <div>
+                <dt>Писем обработано</dt>
+                <dd>[[mailing-processed]]</dd>
+            </div>
+            <div>
+                <dt>Писем осталось в очереди</dt>
+                <dd>[[mailing-pending]]</dd>
+            </div>
+        </dl>
+    </section>
 
-<h2>Запуски приложения по месяцам</h2>
-<div class="js-stats-launch-by-month stats-launch"></div>
+    <h2>Запуски приложения</h2>
+    <p>Уникальные IP считаются отдельно за каждый день или месяц.</p>
 
-<div class="hidden js-data-day">
-[[data-day]]
-</div>
-<div class="hidden js-data-month">
-[[data-month]]
-</div>
+    <section class="stats-panel" data-stats="day">
+        <div class="stats-heading">
+            <h3>По дням</h3>
+            <label>Период
+                <select disabled>
+                    <option value="30" selected>30 дней</option>
+                    <option value="90">90 дней</option>
+                    <option value="365">365 дней</option>
+                    <option value="0">Всё время</option>
+                </select>
+            </label>
+        </div>
+        <p class="stats-status" role="status">Загрузка графика…</p>
+        <div class="stats-chart" role="group" aria-label="Запуски по дням" hidden></div>
+        <div data-stats-rows hidden>[[data-day]]</div>
+    </section>
 
-<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
-
-<script type='text/javascript' src='/resources/js/stats.js'></script>
+    <section class="stats-panel" data-stats="month">
+        <div class="stats-heading">
+            <h3>По месяцам</h3>
+            <label>Период
+                <select disabled>
+                    <option value="6">6 месяцев</option>
+                    <option value="12" selected>12 месяцев</option>
+                    <option value="24">24 месяца</option>
+                    <option value="0">Всё время</option>
+                </select>
+            </label>
+        </div>
+        <p class="stats-status" role="status">Загрузка графика…</p>
+        <div class="stats-chart" role="group" aria-label="Запуски по месяцам" hidden></div>
+        <div data-stats-rows hidden>[[data-month]]</div>
+    </section>
+</main>
+<script defer src="https://www.gstatic.com/charts/loader.js"></script>
+<script defer src="/resources/js/stats.js"></script>

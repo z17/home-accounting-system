@@ -18,7 +18,7 @@ class UnsubscribeAction extends Action
     {
         $this->db->disableEmailByUuid($this->uuid);
         $emailData = $this->db->getEmailByUuid($this->uuid);
-        $page = TemplateHelper::getPageTemplate(Template::PAGE_UNSUBSCRIBE, 'Отписаться');
+        $page = TemplateHelper::getPageTemplate(Template::PAGE_UNSUBSCRIBE, 'Unsubscribe');
         $page = TemplateHelper::replaceKey('email', $emailData['email'], $page);
         echo $page;
     }

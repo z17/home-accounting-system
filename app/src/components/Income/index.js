@@ -106,6 +106,21 @@ const Income = ({active, defaultCurrency, currencyRates}) => {
 
     incomeAverage = Math.round(incomeSum / Object.keys(dataSumByMonth).length);
 
+    const columnOptions = {
+        width: '100%',
+        height: 210,
+        chartArea: {left: 90, right: 24, top: 15, bottom: 55},
+        bar: {groupWidth: '60%'},
+        colors: ['#4781ad'],
+        legend: {position: 'none'},
+        vAxis: {
+            baseline: 0,
+            baselineColor: '#43566a',
+            minValue: 0,
+            format: '#.## ' + getCurrencySymbol(displayedCurrency),
+        },
+    };
+
     const onChangeCurrency = (event) => {
         setDisplayedCurrency(event.target.value);
     };
@@ -122,20 +137,7 @@ const Income = ({active, defaultCurrency, currencyRates}) => {
                 <Chart
                     chartType="ColumnChart"
                     loader={<div>Loading Chart</div>}
-                    options={{
-                        width: "100%",
-                        height: 400,
-                        bar: {groupWidth: "95%"},
-                        legend: {position: "none"},
-                        animation: {
-                            duration: 500,
-                            easing: 'out',
-                        },
-                        vAxis: {
-                            minValue: 0,
-                            format:'#.## ' + getCurrencySymbol(displayedCurrency),
-                        }
-                    }}
+                    options={{...columnOptions, height: 340}}
                     data={incomeByMonthsChartArray}
                 />
             </div>
@@ -146,20 +148,7 @@ const Income = ({active, defaultCurrency, currencyRates}) => {
                         <Chart
                             chartType="ColumnChart"
                             loader={<div>Loading Chart</div>}
-                            options={{
-                                width: "100%",
-                                height: 300,
-                                bar: {groupWidth: "95%"},
-                                legend: {position: "none"},
-                                animation: {
-                                    duration: 500,
-                                    easing: 'out',
-                                },
-                                vAxis: {
-                                    minValue: 0,
-                                    format:'#.## ' + getCurrencySymbol(displayedCurrency),
-                                }
-                            }}
+                            options={columnOptions}
                             data={incomeByYearChartArray}
                         />
                     </div>
@@ -170,20 +159,7 @@ const Income = ({active, defaultCurrency, currencyRates}) => {
                         <Chart
                             chartType="ColumnChart"
                             loader={<div>Loading Chart</div>}
-                            options={{
-                                width: "100%",
-                                height: 300,
-                                bar: {groupWidth: "95%"},
-                                legend: {position: "none"},
-                                animation: {
-                                    duration: 500,
-                                    easing: 'out',
-                                },
-                                vAxis: {
-                                    minValue: 0,
-                                    format:'#.## ' + getCurrencySymbol(displayedCurrency),
-                                }
-                            }}
+                            options={columnOptions}
                             data={averageChartArray }
                         />
                     </div>

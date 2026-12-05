@@ -1,12 +1,21 @@
 .buttons {
     position: absolute;
-    top: 0;
-    right: 0;
-    margin: 20px 20px 0 0;
+    top: 24px;
+    right: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
 }
 
 .tabs {
-    display: inline-block;
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
 }
 
 .tabs .tab.active {
@@ -14,13 +23,26 @@
 }
 
 .tabs .tab, .settings-button {
-    padding: 5px 10px;
+    padding: 6px 10px;
     cursor: pointer;
-    background: #ffffff;
-    border: 1px solid #f1f1f1;
-    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--app-muted);
+    background: transparent;
+    font-weight: 550;
 }
 
-.tabs .tab.active, .settings-button.active {
-    background: #f1f1f1;
+.tabs .tab:hover,
+.tabs .tab.active,
+.settings-button:hover,
+.settings-button.active {
+    background: var(--app-subtle);
+    color: var(--app-accent);
+}
+
+@media (max-width: 850px) {
+    .buttons {
+        position: static;
+        margin-bottom: 16px;
+    }
 }

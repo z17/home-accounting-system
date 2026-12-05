@@ -42,8 +42,15 @@ Dao.prototype.addBalanceSource = function (source, callback) {
 };
 
 Dao.prototype.addBalance = function (id, month, sum, callback) {
-    let key = 'data.value.' + month;
-    this.database.addProperty({'_id': id, 'type': Tables.BALANCE}, key, sum, callback);
+    const key = 'data.value.' + month;
+    this.database.update({
+        _id: id,
+        type: Tables.BALANCE,
+        $or: [
+            {'data.archived': {$ne: true}},
+            {[key]: {$exists: true}}
+        ]
+    }, {$set: {[key]: sum}}, callback);
 };
 
 Dao.prototype.deleteBalance = function (id, month, callback) {
@@ -55,6 +62,14 @@ Dao.prototype.renameBalance = function (id, newName) {
     this.database.update(
         {type: Tables.BALANCE, _id: id},
         {$set: {"data.name": newName}}
+    );
+};
+
+Dao.prototype.setBalanceArchived = function (id, archived, callback) {
+    this.database.update(
+        {type: Tables.BALANCE, _id: id},
+        {$set: {'data.archived': archived}},
+        callback
     );
 };
 

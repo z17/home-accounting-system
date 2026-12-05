@@ -1,32 +1,123 @@
+.balance-items-table .source-name,
+.balance-items-table .source-line-name {
+    position: sticky;
+    left: 0;
+    min-width: 260px;
+    max-width: 260px;
+    z-index: 2;
+}
 
-.source-line .source-name {
-    position: absolute;
-    left: 40px;
-    width: 220px;
-    background: #fafafa;
-    z-index: 100;
+.source-heading,
+.source-editor {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+}
+
+.source-label {
     overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-
-.source-line .source-name.edit-mode {
-    background: #f1f1f1;
+.source-heading .source-currency {
+    flex-shrink: 0;
 }
 
-.balance-items-table .source-name .edit {
-    right: 10px;
+.source-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    pointer-events: none;
 }
 
-.balance-items-table .source-name .save {
-    right: 10px;
+.source-name:hover .source-heading,
+.source-name:focus-within .source-heading {
+    padding-right: 52px;
 }
 
-.balance-source-name .balance-edit-input {
-    width: 240px;
+.source-name:hover .source-actions,
+.source-name:focus-within .source-actions {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.source-icon {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent center / 16px no-repeat;
+    cursor: pointer;
+}
+
+.source-icon:hover,
+.source-icon:focus-visible {
+    background-color: #e2e8ed;
+}
+
+.source-icon-rename {
+    background-image: url('../../img/edit.svg');
+    background-size: 24px;
+}
+
+.source-icon-save {
+    background-image: url('../../img/ok.svg');
+    background-size: 23px;
+}
+
+.source-icon-archive {
+    background-image: url('../../img/archive.svg');
+}
+
+.source-icon-restore {
+    background-image: url('../../img/restore.svg');
+}
+
+.source-icon:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.source-archive-badge {
+    flex-shrink: 0;
+    padding: 2px 5px;
+    background: #e8e8e8;
+    border-radius: 3px;
+    color: #444;
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.source-month-unavailable {
+    color: #666;
+}
+
+.source-archive-error {
+    margin-top: 4px;
+    color: #a21e1e;
+    font-size: .75rem;
 }
 
 .source-edit-input {
-    width: 80%;
-    border: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+@media (hover: none) {
+    .source-heading {
+        padding-right: 52px;
+    }
+
+    .source-actions {
+        opacity: 1;
+        pointer-events: auto;
+    }
 }

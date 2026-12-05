@@ -1,7 +1,7 @@
 import moment from "moment";
 import Utils from "../Utils";
 import strings from "./lang";
-import {convertCurrency, getLastMothRates} from "./Currency";
+import {convertCurrency, getLastMothRates, getNearestRates} from "./Currency";
 
 function BalanceModel(sources, months, rates, neededCurrency, defaultCurrency) {
     this.sources = sources;
@@ -10,7 +10,6 @@ function BalanceModel(sources, months, rates, neededCurrency, defaultCurrency) {
     this.currency = neededCurrency;
     this.defaultCurrency = defaultCurrency;
 }
-
 
 function getMonthsArray(sourceData) {
     let firstMonth = moment().startOf('month');
@@ -54,6 +53,7 @@ function convertSourceData(sourceData, defaultCurrency) {
             name: source.name,
             months: source.value,
             currency: source.currency ? source.currency : defaultCurrency,
+            archived: source.archived === true,
         };
 
     }
@@ -123,39 +123,50 @@ BalanceModel.prototype.getBestMonth = function () {
     return [balanceMaxSum, balanceMaxMonth]
 }
 
-BalanceModel.prototype.getBalanceChartData = function (isCurrentMonthEmpty) {
-
-    let balanceChartArray = [["month"]];
-    for (let source in this.sources) {
-        balanceChartArray[0].push(this.sources[source].name);
+BalanceModel.prototype.getBalanceCompositionChartData = function (lastRecordedMonth, isCurrentMonthEmpty) {
+    const chartData = [[strings.month]];
+    if (!lastRecordedMonth) {
+        chartData[0].push(strings.balance_chart_total);
+        return chartData;
     }
 
-    let chart_data = this.months.map((month) => {
-        let month_time = moment(month, "MMYYYY");
-        let chartMonthData = [month_time.format("MMM YYYY")];
+    const sources = Object.values(this.sources).filter(source => Object.keys(source.months).length > 0);
+    const rankingRates = getLastMothRates(this.rates, lastRecordedMonth);
+    const topSources = sources
+        .filter(source => source.months.hasOwnProperty(lastRecordedMonth))
+        .map(source => ({
+            source,
+            balance: convertCurrency(source.currency, this.currency, source.months[lastRecordedMonth], rankingRates)
+        }))
+        .sort((a, b) => b.balance - a.balance)
+        .slice(0, 6)
+        .map(entry => entry.source);
+    const topSourceSet = new Set(topSources);
+    const otherSources = sources.filter(source => !topSourceSet.has(source));
+    chartData[0].push(...topSources.map(source => source.name || '—'));
+    if (otherSources.length > 0) {
+        chartData[0].push(strings.balance_chart_other);
+    }
+    chartData[0].push(strings.balance_chart_total);
 
-        if (isCurrentMonthEmpty && month_time.isSame(moment(), 'month')) {
-            return null;
+    const currentMonth = moment().format('MMYYYY');
+    for (const month of this.months) {
+        if (isCurrentMonthEmpty && month === currentMonth) {
+            continue;
         }
-
-        for (let sourceId in this.sources) {
-            let source = this.sources[sourceId];
-            if (!source.months.hasOwnProperty(month)) {
-                chartMonthData.push(0);
-                continue;
-            }
-            let current_rates = getLastMothRates(this.rates, month);
-            let val = convertCurrency(source['currency'], this.currency, source.months[month], current_rates);
-
-            chartMonthData.push(val);
+        const rates = getLastMothRates(this.rates, month);
+        const getAmount = source => source.months.hasOwnProperty(month)
+            ? convertCurrency(source.currency, this.currency, source.months[month], rates)
+            : 0;
+        const amounts = topSources.map(getAmount);
+        if (otherSources.length > 0) {
+            amounts.push(otherSources.reduce((sum, source) => sum + getAmount(source), 0));
         }
-        return chartMonthData;
-    }).filter((month_data) => month_data);
-
-    balanceChartArray.push(...chart_data);
-
-    return balanceChartArray
-}
+        chartData.push([moment(month, 'MMYYYY').format('MMM YYYY'), ...amounts,
+            amounts.reduce((sum, amount) => sum + amount, 0)]);
+    }
+    return chartData;
+};
 
 BalanceModel.prototype.getBalancePieChartData = function (lastUnEmptyMonth) {
     let balancePieChartArray = [["Source", "Sum"]];
@@ -213,24 +224,20 @@ BalanceModel.prototype.getBalanceDiffChartData = function (isCurrentMonthEmpty) 
             let current_rates = getLastMothRates(this.rates, month);
             monthsSum += convertCurrency(source['currency'], this.currency, source.months[month], current_rates);
         }
-        let diff = 0;
-        if (prevMonthSum !== undefined) {
-            diff = monthsSum - prevMonthSum;
-        }
+        const diff = prevMonthSum === null ? 0 : monthsSum - prevMonthSum;
+        chartPartNames.push([month_time.format("MMM YYYY"), diff]);
         prevMonthSum = monthsSum;
-        chartPartNames.push([month_time.format("MMM YYYY"), diff])
     }
     return chartPartNames;
 }
 
 BalanceModel.prototype.getCostsChartData = function (incomes, isCurrentMonthEmpty) {
     let incomeByMonth = {};
-    incomes.forEach(function (element) {
-        let month = moment.unix(element.date).format("MMYYYY");
-        if (!(month in incomeByMonth)) {
-            incomeByMonth[month] = 0;
-        }
-        incomeByMonth[month] += element.sum;
+    incomes.forEach(income => {
+        const month = moment.unix(income.date).format("MMYYYY");
+        const rates = getNearestRates(this.rates, income.date);
+        const sum = convertCurrency(income.currency || this.defaultCurrency, this.currency, income.sum, rates);
+        incomeByMonth[month] = (incomeByMonth[month] ?? 0) + sum;
     });
 
     let costsData = [
@@ -254,8 +261,7 @@ BalanceModel.prototype.getCostsChartData = function (incomes, isCurrentMonthEmpt
             }
             currentBalance += convertCurrency(source['currency'], this.currency, source.months[month], current_rates);
         }
-        let currentIncome = incomeByMonth.hasOwnProperty(month) ? incomeByMonth[month] : 0;
-        currentIncome =  convertCurrency(this.defaultCurrency, this.currency, currentIncome, current_rates);
+        const currentIncome = incomeByMonth[month] ?? 0;
 
         let currentCosts = 0;
         if (prevBalance !== undefined) {

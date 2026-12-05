@@ -228,8 +228,12 @@ app.on('ready', function () {
     });
 
     ipcMain.on('balance-update', (event, id, month, sum) => {
-        dao.addBalance(id, month, sum, () => {
-            mainWindow.webContents.send('balance-updated', id, month, sum);
+        dao.addBalance(id, month, sum, (error, updated) => {
+            if (error) {
+                console.error(error);
+            } else if (updated) {
+                mainWindow.webContents.send('balance-updated', id, month, sum);
+            }
         });
     });
     ipcMain.on('balance-month-remove', (event, id, month) => {
@@ -240,6 +244,28 @@ app.on('ready', function () {
 
     ipcMain.on('rename-balance-source', (event, id, newName) => {
        dao.renameBalance(id, newName);
+    });
+
+    ipcMain.handle('set-balance-source-archived', (event, id, archived) => {
+        if (typeof archived !== 'boolean') {
+            return false;
+        }
+        return new Promise((resolve, reject) => {
+            dao.setBalanceArchived(id, archived, (error, updated) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+                const saved = updated === 1;
+                if (saved) {
+                    const source = balance?.find(source => source.id === id);
+                    if (source) {
+                        source.archived = archived;
+                    }
+                }
+                resolve(saved);
+            });
+        });
     });
 
     ipcMain.on('update-settings', (event, newClientSettings) => {

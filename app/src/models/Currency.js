@@ -67,5 +67,5 @@ function getNearestRates(rates, dateTime) {
 }
 
 export {
-    Currencies, convertCurrency, getLastMothRates, getCurrencySymbol, getNearestRates
+    BaseCurrency, Currencies, convertCurrency, getLastMothRates, getCurrencySymbol, getNearestRates
 }
